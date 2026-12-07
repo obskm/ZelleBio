@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zelle beschriften</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, ermutigend – für Schüler:innen Kl. 5–7
+   IDEA: Objektträger unterm Mikroskop, Bestandteile mit Etiketten-Kärtchen beschriften
+   PICTURE: große angefärbte Zelle im Lichtkreis, nummerierte Stecknadeln
+   COLOUR/TYPE: Hämatoxylin-Violett, Eosin-Rosa, Gelb als Akzent; Lexend (gut lesbar)
+   LAYOUT: violettes Kopfband mit Schaltern, Zelle links, Kärtchen + Felder rechts */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160d24);--ink:light-dark(#1d1430,#f1ecfa);--vi:#4b2a7b;--pk:light-dark(#fbd3e2,#4a2240);--ac:#ffcf33;--mut:light-dark(#6b5f80,#b9aed0);--card:light-dark(#fff,#24183a);--line:light-dark(#e3dcef,#3a2d52);--ok:#1f9d63;--okbg:light-dark(#dcf5e8,#103a28);--bad:#d6336c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--vi);color:#fff}
+.hd{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{margin:0;color:#e6dcf7;max-width:46ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;color:#fff;min-height:40px;padding:0 16px;border-radius:999px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ac);color:#2a1745}
+</style>
+<header class="band">
+  <div class="hd">
+    <div>
+      <h1>Zelle beschriften</h1>
+      <p class="sub">Ziehe jedes Kärtchen auf die passende Nummer – oder tippe erst ein Kärtchen, dann ein Feld an. Dann prüfen!</p>
+    </div>
+    <div class="ctl">
+      <div class="seg" data-k="cell" aria-label="Zelle wählen"><button data-v="tier">Tierzelle</button><button data-v="pflanze">Pflanzenzelle</button></div>
+      <div class="seg" data-k="lvl" aria-label="Niveau"><button data-v="1">Basis</button><button data-v="2">Profi</button></div>
+      <div class="seg" data-k="mode" aria-label="Kärtchen"><button data-v="n">Begriffe</button><button data-v="f">Funktionen</button></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.play{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.slide{position:relative;aspect-ratio:600/440;border-radius:24px;background:radial-gradient(circle at 50% 48%,light-dark(#fffdf7,#fbf6ea) 0 52%,light-dark(#f3ecdc,#d9ceb6) 74%,light-dark(#ddd0b4,#8c7f66));box-shadow:0 18px 40px -22px rgba(40,20,70,.55),inset 0 0 0 1px rgba(0,0,0,.06)}
+@media(min-width:901px){.slide{position:sticky;top:16px}}
+.slide svg{position:absolute;inset:0;width:100%;height:100%}
+.st{transition:filter .2s}
+.st.hi{filter:drop-shadow(0 0 7px #ffb800) drop-shadow(0 0 2px #ffb800)}
+.pin{cursor:pointer}
+.pin circle{fill:#fff;stroke:var(--vi);stroke-width:3}
+.pin text{font:800 15px Lexend,sans-serif;fill:var(--vi);text-anchor:middle;pointer-events:none}
+.pin.hi circle{fill:var(--ac)}
+.pin.ok circle{fill:var(--ok);stroke:#fff}.pin.ok text{fill:#fff}
+.cap{font-size:13px;color:var(--mut);margin:10px 4px 0}
+</style>
+<main class="band">
+<div class="play">
+  <div>
+    <div class="slide" id="fig"></div>
+    <p class="cap" id="cap"></p>
+  </div>
+
+<style>
+.panel h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+.tray{display:flex;flex-wrap:wrap;gap:10px;min-height:64px;padding:12px;border-radius:16px;background:var(--pk);margin-bottom:22px}
+.tray .empty{color:var(--ink);opacity:.75;font-size:15px;align-self:center}
+.card{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid var(--vi);background:var(--card);border-radius:10px;min-height:44px;padding:8px 14px 8px 30px;font-weight:600;font-size:15px;text-align:start;line-height:1.3;box-shadow:0 3px 0 var(--vi)}
+.card::before{content:"";position:absolute;left:11px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;border:2px solid var(--vi)}
+.card.sel{background:var(--ac);color:#2a1745}
+.card.lift{opacity:.35}
+.card.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);box-shadow:0 14px 26px -8px rgba(40,20,70,.5)}
+.fn .tray .card{flex:1 1 230px;font-weight:400;font-size:14px}
+.slots{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;border-radius:14px}
+.no{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--vi);color:#fff}
+.box{min-height:52px;border:2px dashed var(--line);border-radius:12px;padding:4px;display:flex;align-items:center;transition:background .2s,border-color .2s}
+.box .card{width:100%;box-shadow:none;animation:pop .25s}
+.ph{color:var(--mut);font-size:14px;padding-left:10px}
+.slot.hi .box{border-color:var(--ac);background:light-dark(#fff8dc,#3a3015)}
+.slot.ok .box{border:2px solid var(--ok);background:var(--okbg);padding:8px 12px;display:block}
+.slot.ok .no{background:var(--ok)}
+.slot.ok b{display:block;line-height:1.25}.slot.ok small{display:block;font-size:13.5px;color:var(--mut);line-height:1.4;margin-top:2px}
+.slot.bad .box{border-color:var(--bad);animation:shake .45s}
+@keyframes pop{from{transform:scale(.9)}to{transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--vi);background:none;font-weight:600}
+.btn.go{background:var(--ac);border-color:var(--ac);color:#2a1745;font-weight:800}
+.score{margin-left:auto;font-size:14px;color:var(--mut);white-space:nowrap}
+.msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:light-dark(#f4f0fa,#21163a);font-size:15px;min-height:48px}
+.done{margin-top:18px;padding:20px;border-radius:18px;background:var(--vi);color:#fff;animation:pop .35s}
+.done h3{margin:6px 0 4px;font-size:26px;line-height:1.1}
+.done p{margin:0 0 14px;color:#e6dcf7}
+.done .btn{border-color:#fff;color:#fff}.done .btn.go{color:#2a1745;border-color:var(--ac)}
+.stars svg{width:40px;height:40px;margin-right:4px}
+</style>
+  <div class="panel" id="panel">
+    <h2>Kärtchen</h2>
+    <div class="tray" id="tray" aria-live="polite"></div>
+    <h2>Beschriftung</h2>
+    <ol class="slots" id="slots"></ol>
+    <div class="bar">
+      <button class="btn go" id="check">Prüfen</button>
+      <button class="btn" id="hint">Tipp</button>
+      <button class="btn" id="reset">Neu mischen</button>
+      <span class="score" id="score"></span>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="done" id="done" hidden></div>
+  </div>
+</div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer p{max-width:1240px;margin:auto}
+</style>
+<footer class="band"><p><b>Niveaus:</b> Basis – Grundbausteine der Zelle. Profi – zusätzlich Endoplasmatisches Retikulum und Golgi-Apparat (Tierzelle) sowie Mitochondrium (Pflanzenzelle). <b>Funktionen</b> – statt Begriffen werden Aufgaben der Bestandteile zugeordnet.</p></footer>
+
+<script>
+{
+const P={
+mem:{n:'Zellmembran',f:'Dünne Haut um die Zelle. Sie regelt, welche Stoffe hinein- und hinausgelangen.'},
+pla:{n:'Zellplasma',f:'Flüssigkeit, in der alle Bestandteile liegen. Hier laufen viele Stoffwechselvorgänge ab.'},
+ker:{n:'Zellkern',f:'Steuerzentrale der Zelle. Er enthält die Erbinformation (DNA).'},
+mit:{n:'Mitochondrium',f:'Kraftwerk der Zelle. Es gewinnt Energie aus Nährstoffen (Zellatmung).'},
+er:{n:'Endoplasmatisches Retikulum',f:'Kanalsystem für den Transport von Stoffen. Hier werden Eiweiße gebildet.'},
+gol:{n:'Golgi-Apparat',f:'Verpackt Stoffe in kleine Bläschen und verschickt sie.'},
+wan:{n:'Zellwand',f:'Feste Hülle aus Cellulose. Sie gibt der Pflanzenzelle Form und Halt.'},
+vak:{n:'Vakuole',f:'Großer Speicher mit Zellsaft. Sie sorgt für Innendruck und lagert Stoffe.'},
+chl:{n:'Chloroplast',f:'Enthält Blattgrün (Chlorophyll). Hier findet die Fotosynthese statt.'}
+};
+const MITO='<g id="mito"><ellipse rx="38" ry="18" fill="#f39a5c" stroke="#a84f1c" stroke-width="3"/><path d="M-28 0l7-10 7 20 7-20 7 20 7-20 7 20 7-20 7 10" fill="none" stroke="#a84f1c" stroke-width="2.5" stroke-linejoin="round"/></g>';
+const BLOB='M300 40C430 35 560 110 555 230C550 350 440 405 300 400C160 405 45 340 50 220C55 105 170 45 300 40Z';
+const dots=(pts,c)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('');
+const C={
+tier:{t:'Tierzelle',cap:'Schematische Tierzelle (Elektronenmikroskop-Darstellung, vereinfacht)',
+parts:[['mem',1,550,262],['pla',1,395,335],['ker',1,248,240],['mit',1,440,160],['er',2,382,232],['gol',2,190,140]],
+svg:`<defs><radialGradient id="pl" cx=".45" cy=".4"><stop offset="0" stop-color="#fdebf2"/><stop offset="1" stop-color="#f4b9d0"/></radialGradient><radialGradient id="nk" cx=".38" cy=".35"><stop offset="0" stop-color="#a684dc"/><stop offset="1" stop-color="#5b3a95"/></radialGradient>${MITO}</defs>
+<g id="g-pla" class="st"><path d="${BLOB}" fill="url(#pl)"/></g>
+${dots([[120,210],[140,260],[230,330],[260,355],[330,350],[470,280],[490,230],[350,110],[260,90],[420,330],[110,170],[480,120]],'#9c4a78')}
+<g id="g-er" class="st" fill="none" stroke="#b0457a" stroke-width="5" stroke-linecap="round"><path d="M352 172q12 10 0 20t0 20 0 20 0 20 0 20"/><path d="M374 168q12 10 0 20t0 20 0 20 0 20 0 20 0 20"/><path d="M396 176q12 10 0 20t0 20 0 20 0 20"/></g>
+${dots([[362,180],[384,200],[364,240],[386,262],[408,206],[362,276]],'#7a2556')}
+<g id="g-gol" class="st" fill="none" stroke="#d9822b" stroke-width="6" stroke-linecap="round"><path d="M160 122Q190 104 220 122"/><path d="M154 138Q190 118 226 138"/><path d="M160 154Q190 136 220 154"/><circle cx="232" cy="118" r="5" fill="#f2b56b" stroke-width="2"/><circle cx="148" cy="160" r="5" fill="#f2b56b" stroke-width="2"/></g>
+<g id="g-ker" class="st"><circle cx="280" cy="210" r="58" fill="url(#nk)" stroke="#3d2270" stroke-width="3"/><circle cx="300" cy="196" r="16" fill="#2e1858"/><path d="M246 182a44 44 0 0 1 30-26" stroke="#fff" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g id="g-mit" class="st"><use href="#mito" transform="translate(440 160) rotate(-20)"/><use href="#mito" transform="translate(170 320) rotate(25)"/></g>
+<g id="g-mem" class="st"><path d="${BLOB}" fill="none" stroke="#7a3a8f" stroke-width="7"/></g>`},
+pflanze:{t:'Pflanzenzelle',cap:'Schematische Pflanzenzelle (vereinfacht)',
+parts:[['wan',1,40,220],['mem',1,300,46],['pla',1,240,372],['ker',1,130,120],['vak',1,340,225],['chl',1,510,120],['mit',2,100,205]],
+svg:`<defs><linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f9e2"/><stop offset="1" stop-color="#e6efc0"/></linearGradient><radialGradient id="vk" cx=".4" cy=".35"><stop offset="0" stop-color="#e9f6fd"/><stop offset="1" stop-color="#a9d6ee"/></radialGradient><radialGradient id="nk" cx=".38" cy=".35"><stop offset="0" stop-color="#a684dc"/><stop offset="1" stop-color="#5b3a95"/></radialGradient>${MITO}<g id="cp"><ellipse rx="28" ry="14" fill="#5fb24a" stroke="#2f7a2a" stroke-width="2.5"/><path d="M-14-5v10M-5-7v14M4-7v14M13-5v10" stroke="#2f7a2a" stroke-width="3" stroke-linecap="round"/></g></defs>
+<g id="g-wan" class="st"><rect x="40" y="30" width="520" height="380" rx="24" fill="none" stroke="#a9cd74" stroke-width="18"/><rect x="31" y="21" width="538" height="398" rx="30" fill="none" stroke="#6f9a3c" stroke-width="2.5"/></g>
+<g id="g-pla" class="st"><rect x="56" y="46" width="488" height="348" rx="12" fill="url(#pp)"/></g>
+<g id="g-vak" class="st"><path d="M220 120C300 100 430 105 465 150C495 200 480 300 440 330C380 355 260 350 215 320C180 290 175 150 220 120Z" fill="url(#vk)" stroke="#5aa9cf" stroke-width="3"/><path d="M240 140c40-14 90-16 130-10" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/></g>
+<g id="g-ker" class="st"><circle cx="130" cy="120" r="42" fill="url(#nk)" stroke="#3d2270" stroke-width="3"/><circle cx="144" cy="110" r="12" fill="#2e1858"/></g>
+<g id="g-chl" class="st"><use href="#cp" transform="translate(110 285) rotate(20)"/><use href="#cp" transform="translate(160 362) rotate(-10)"/><use href="#cp" transform="translate(330 375)"/><use href="#cp" transform="translate(478 366) rotate(12)"/><use href="#cp" transform="translate(510 120) rotate(-30)"/><use href="#cp" transform="translate(330 84) rotate(5)"/><use href="#cp" transform="translate(518 250) rotate(80)"/></g>
+<g id="g-mit" class="st"><use href="#mito" transform="translate(100 205) rotate(70) scale(.62)"/></g>
+<g id="g-mem" class="st"><rect x="56" y="46" width="488" height="348" rx="12" fill="none" stroke="#5e7f2e" stroke-width="3.5"/></g>`}
+};
+
+const S={cell:'tier',lvl:'1',mode:'n'};
+let order=[],deck=[],placed={},locked=new Set(),sel=null,tries=0,hints=0,drag=null,ghost=null;
+const $=id=>document.getElementById(id);
+const fig=$('fig'),tray=$('tray'),slots=$('slots'),msgEl=$('msg'),done=$('done'),panel=$('panel');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const txt=id=>S.mode==='n'?P[id].n:P[id].f;
+const msg=t=>{msgEl.textContent=t};
+
+function start(){
+  const c=C[S.cell],parts=c.parts.filter(p=>p[1]<=+S.lvl);
+  order=shuffle(parts.map(p=>p[0]));deck=shuffle([...order]);
+  placed={};locked=new Set();sel=null;tries=0;hints=0;done.hidden=true;
+  const pins=order.map((id,i)=>{const p=parts.find(q=>q[0]===id);return `<g class="pin" data-slot="${id}" transform="translate(${p[2]} ${p[3]})"><circle r="15"/><text dy="5">${i+1}</text></g>`}).join('');
+  fig.innerHTML=`<svg viewBox="0 0 600 440" role="img" aria-label="${c.t}">${c.svg}${pins}</svg>`;
+  $('cap').textContent=c.cap;
+  panel.classList.toggle('fn',S.mode==='f');
+  render();
+  msg(`${c.t}: ${order.length} Bestandteile warten auf ihre Beschriftung.`);
+}
+
+function render(){
+  const used=Object.values(placed);
+  const free=deck.filter(id=>!used.includes(id)&&!locked.has(id));
+  tray.innerHTML=free.length?free.map(id=>`<button class="card${sel===id?' sel':''}" data-card="${id}">${txt(id)}</button>`).join(''):'<span class="empty">Alle Kärtchen sind verteilt – jetzt prüfen!</span>';
+  slots.innerHTML=order.map((id,i)=>{
+    const ok=locked.has(id);
+    const inner=ok?`<b>${P[id].n}</b><small>${P[id].f}</small>`:placed[id]?`<button class="card in" data-card="${placed[id]}">${txt(placed[id])}</button>`:'<span class="ph">hier ablegen</span>';
+    return `<li class="slot${ok?' ok':''}" data-slot="${id}" tabindex="0" aria-label="Feld ${i+1}"><span class="no">${i+1}</span><div class="box">${inner}</div></li>`}).join('');
+  fig.querySelectorAll('.pin').forEach(p=>p.classList.toggle('ok',locked.has(p.dataset.slot)));
+  $('score').textContent=`${locked.size} / ${order.length} richtig · ${tries}× geprüft`;
+}
+
+function setHi(id){
+  document.querySelectorAll('.hi').forEach(e=>e.classList.remove('hi'));
+  if(!id)return;
+  fig.querySelector('#g-'+id)?.classList.add('hi');
+  document.querySelectorAll(`[data-slot="${id}"]`).forEach(e=>e.classList.add('hi'));
+}
+
+function place(card,slot){
+  if(locked.has(slot))return;
+  for(const k in placed)if(placed[k]===card)delete placed[k];
+  placed[slot]=card;sel=null;render();
+}
+function unplace(card){for(const k in placed)if(placed[k]===card)delete placed[k];render()}
+const slotOf=card=>Object.keys(placed).find(k=>placed[k]===card);
+
+function tap(id,inSlot){
+  if(inSlot){
+    if(sel&&sel!==id){place(sel,slotOf(id));return}
+    unplace(id);msg(`„${txt(id).slice(0,40)}${txt(id).length>40?'…':''}“ liegt wieder bei den Kärtchen.`);return;
+  }
+  sel=sel===id?null:id;render();
+  if(sel)msg('Jetzt auf ein Feld oder eine Nummer in der Zelle tippen.');
+}
+
+function targetAt(x,y){
+  const el=document.elementFromPoint(x,y);if(!el)return null;
+  const s=el.closest('[data-slot]');if(s)return s.dataset.slot;
+  return el.closest('#tray')?'tray':null;
+}
+
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.card');if(!c||c.classList.contains('ghost'))return;
+  drag={id:c.dataset.card,el:c,x:e.clientX,y:e.clientY,on:false,inSlot:c.classList.contains('in')};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
+    drag.on=true;ghost=drag.el.cloneNode(true);ghost.classList.add('ghost');ghost.classList.remove('sel','in');
+    ghost.style.width=Math.min(drag.el.offsetWidth,320)+'px';document.body.append(ghost);drag.el.classList.add('lift');
+  }
+  if(drag.on){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const t=targetAt(e.clientX,e.clientY);setHi(t&&t!=='tray'?t:null)}
+});
+function endDrag(e,cancel){
+  if(!drag)return;const d=drag;drag=null;
+  if(ghost){ghost.remove();ghost=null}
+  setHi(null);
+  if(cancel){render();return}
+  if(d.on){
+    const t=targetAt(e.clientX,e.clientY);
+    if(t==='tray')unplace(d.id);else if(t)place(d.id,t);else render();
+  }else tap(d.id,d.inSlot);
+}
+document.addEventListener('pointerup',e=>endDrag(e,false));
+document.addEventListener('pointercancel',e=>endDrag(e,true));
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.card');
+  if(c){if(e.detail===0)tap(c.dataset.card,c.classList.contains('in'));return}
+  const s=e.target.closest('[data-slot]');
+  if(s&&sel)place(sel,s.dataset.slot);
+  else if(s){setHi(s.dataset.slot);setTimeout(()=>setHi(null),900)}
+});
+document.addEventListener('keydown',e=>{
+  const s=e.target.closest&&e.target.closest('li.slot');
+  if(s&&(e.key==='Enter'||e.key===' ')&&!e.target.closest('.card')){e.preventDefault();if(sel)place(sel,s.dataset.slot)}
+});
+document.addEventListener('pointerover',e=>{
+  if(drag||e.pointerType==='touch')return;
+  const s=e.target.closest('[data-slot]');setHi(s?s.dataset.slot:null);
+});
+
+$('check').onclick=()=>{
+  const filled=Object.keys(placed);
+  if(!filled.length){msg('Lege zuerst mindestens ein Kärtchen auf ein Feld.');return}
+  tries++;const wrong=[];let right=0;
+  filled.forEach(k=>{if(placed[k]===k){locked.add(k);right++}else wrong.push(k);delete placed[k]});
+  render();
+  wrong.forEach(k=>slots.querySelector(`[data-slot="${k}"]`)?.classList.add('bad'));
+  const open=order.length-locked.size;
+  if(!open){finish();return}
+  msg(wrong.length?`${right} richtig, ${wrong.length} noch nicht. Die falschen Kärtchen liegen wieder oben – schau dir die rot markierten Felder noch einmal an.`:`Super, ${right} richtig! Noch ${open} offen.`);
+};
+
+$('hint').onclick=()=>{
+  const open=order.filter(id=>!locked.has(id));if(!open.length)return;
+  const id=open[Math.floor(Math.random()*open.length)],i=order.indexOf(id)+1;hints++;
+  msg(S.mode==='n'?`Tipp zu Nummer ${i}: ${P[id].f}`:`Tipp zu Nummer ${i}: Dieser Bestandteil heißt „${P[id].n}“.`);
+  setHi(id);setTimeout(()=>setHi(null),2200);
+};
+$('reset').onclick=start;
+
+const STAR=f=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1 6.1 20.3l1.3-6.5L2.5 9.3l6.6-.8z" fill="${f?'#ffcf33':'none'}" stroke="#ffcf33" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function finish(){
+  const st=tries===1&&!hints?3:tries<=3&&hints<=1?2:1;
+  const head=['Geschafft!','Gut gemacht!','Perfekt beschriftet!'][st-1];
+  const nxt=S.cell==='tier'?'Pflanzenzelle':S.lvl==='1'?'Profi-Niveau':S.mode==='n'?'Funktionskärtchen':'andere Zelle';
+  done.innerHTML=`<div class="stars">${STAR(1)}${STAR(st>1)}${STAR(st>2)}</div><h3>${head}</h3><p>${C[S.cell].t} vollständig beschriftet – mit ${tries}× Prüfen und ${hints} ${hints===1?'Tipp':'Tipps'}.</p><div class="bar"><button class="btn go" id="next">Weiter: ${nxt}</button><button class="btn" id="again">Nochmal</button></div>`;
+  done.hidden=false;msg('Alle Felder sind richtig. In den grünen Feldern kannst du nachlesen, welche Aufgabe jeder Bestandteil hat.');
+  $('again').onclick=start;
+  $('next').onclick=()=>{
+    if(S.cell==='tier')S.cell='pflanze';
+    else if(S.lvl==='1'){S.lvl='2';S.cell='tier'}
+    else if(S.mode==='n'){S.mode='f';S.lvl='1';S.cell='tier'}
+    else S.cell='tier';
+    sync();start();scrollTo({top:0,behavior:'smooth'});
+  };
+}
+
+function sync(){document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.k]===b.dataset.v)))}
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.k]=b.dataset.v;sync();start()}));
+sync();start();
+}
+</script>
+</body>
+</html>
